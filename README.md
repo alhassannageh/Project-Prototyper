@@ -246,3 +246,68 @@ Switch to projects/daily-todos and continue phase 5
 - **Reuse mockups.** The HTML mockups in `2-video-generation/05-ui-mockups/` are interactive — open them in a browser to review before approving.
 - **Change your mind early.** Requesting feature changes at Phase 2.5 is free. Changing them in Phase 5 means updating both code and documentation.
 - **The implementation matches the mockups.** Colors, typography, and layout in the generated code are derived directly from the approved HTML mockups.
+
+---
+
+## Submission
+
+### Project Description
+
+**Startup Prototyper Agent** solves the problem of wasted engineering effort on ideas that haven't been validated. Most MVPs are built before the product is fully understood — leading to expensive rewrites, feature churn, and misaligned teams. This agent enforces a video-first, approval-gated workflow: no code is written until a demo video is approved, so every line of implementation traces back to a validated design decision.
+
+**Features:**
+
+- Five-phase gated pipeline: Discovery → Video → Approval → Architecture → Implementation
+- Auto-generates HTML/PNG UI mockups from a written product idea
+- Hard gates enforce that every MVP feature appears in an approved video scene
+- Produces a production-ready Next.js app whose layout and components map 1:1 to the approved mockups
+- Multi-project support — manage multiple ideas in parallel under `projects/`
+
+**Technologies used:** Claude Code (Anthropic), GitHub Copilot, Next.js, ffmpeg, Puppeteer
+
+### Demo Video
+
+[https://youtu.be/OimqGISSGv4](https://youtu.be/OimqGISSGv4)
+
+[![Watch the video](https://img.youtube.com/vi/VIDEO_ID/0.jpg)](https://youtu.be/OimqGISSGv4)
+
+### Source Code
+
+Public GitHub repository: [https://github.com/alhassannageh/Project-Prototyper](https://github.com/alhassannageh/Project-Prototyper)
+
+### Architecture Diagram
+
+```
+User Idea
+    │
+    ▼
+┌─────────────────────────────────────────────────────┐
+│              Startup Prototyper Agent               │
+│         (.github/agents/startup-prototyper.agent.md)│
+└────────────────────┬────────────────────────────────┘
+                     │
+        ┌────────────▼────────────┐
+        │   Phase 1: Discovery    │  ← GitHub Copilot / Claude Code
+        │  Personas · Features    │
+        └────────────┬────────────┘
+                     │
+        ┌────────────▼────────────┐
+        │  Phase 2: Video Gen     │  ← HTML mockups (Puppeteer → PNG)
+        │  Storyboard · Mockups   │
+        └────────────┬────────────┘
+                     │
+        ┌────────────▼────────────┐
+        │  Phase 2.5: Approval    │  ← Human gate (approve / revise)
+        │  Coverage matrix        │
+        └────────────┬────────────┘
+                     │
+        ┌────────────▼────────────┐
+        │  Phase 3: Architecture  │  ← Stack · DB schema · API design
+        └────────────┬────────────┘
+                     │
+        ┌────────────▼────────────┐
+        │  Phase 5: Implementation│  ← Next.js app · Tests · CI/CD
+        └─────────────────────────┘
+```
+
+**AI tooling:** GitHub Copilot drives code generation at each phase inside VS Code and Claude Code CLI.
