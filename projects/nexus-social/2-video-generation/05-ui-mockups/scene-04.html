@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus Social — Create Post</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f0f2f5; }
+  .navbar { background: #fff; border-bottom: 1px solid #e4e6eb; height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; position: fixed; top: 0; left: 0; right: 0; z-index: 50; box-shadow: 0 2px 4px rgba(0,0,0,.08); }
+  .logo { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 800; color: #1877f2; text-decoration: none; }
+  .logo-icon { width: 36px; height: 36px; background: #1877f2; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px; font-weight: 900; }
+
+  /* BLURRED FEED BACKGROUND */
+  .bg-feed { margin-top: 56px; padding: 16px; filter: blur(2px); opacity: .4; pointer-events: none; }
+  .bg-post { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+
+  /* MODAL OVERLAY */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.65); z-index: 200; display: flex; align-items: center; justify-content: center; }
+  .modal { background: #fff; border-radius: 16px; width: 520px; max-width: 95vw; box-shadow: 0 20px 60px rgba(0,0,0,.4); animation: slideUp .2s ease; }
+  @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+  .modal-header { padding: 16px 20px; border-bottom: 1px solid #e4e6eb; display: flex; align-items: center; justify-content: space-between; }
+  .modal-header h2 { font-size: 20px; font-weight: 800; color: #1c1e21; flex: 1; text-align: center; }
+  .modal-close { width: 36px; height: 36px; border-radius: 50%; background: #e4e6eb; border: none; cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; }
+  .modal-close:hover { background: #d8dadf; }
+
+  .modal-author { padding: 12px 16px; display: flex; align-items: center; gap: 10px; }
+  .author-avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #43e97b, #38f9d7); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 16px; }
+  .author-name { font-size: 15px; font-weight: 700; color: #1c1e21; }
+  .audience-btn { display: flex; align-items: center; gap: 4px; background: #e4e6eb; border: none; border-radius: 6px; padding: 4px 10px; font-size: 13px; font-weight: 600; cursor: pointer; color: #1c1e21; }
+  .audience-btn:hover { background: #d8dadf; }
+
+  .post-textarea { width: 100%; border: none; outline: none; resize: none; font-size: 20px; padding: 8px 16px; color: #1c1e21; font-family: inherit; line-height: 1.4; min-height: 80px; }
+  .post-textarea::placeholder { color: #bcc0c4; }
+
+  /* IMAGE PREVIEW */
+  .img-preview { margin: 0 16px 12px; border-radius: 12px; overflow: hidden; position: relative; background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%); height: 220px; display: flex; align-items: center; justify-content: center; font-size: 64px; }
+  .img-remove { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; border: none; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+  .img-remove:hover { background: rgba(0,0,0,.8); }
+
+  /* TOOLBAR */
+  .toolbar { margin: 8px 16px; padding: 12px; border: 1.5px solid #e4e6eb; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; }
+  .toolbar span { font-size: 15px; font-weight: 600; color: #1c1e21; }
+  .toolbar-btns { display: flex; gap: 4px; }
+  .tb-btn { width: 36px; height: 36px; border-radius: 50%; background: none; border: none; cursor: pointer; font-size: 20px; display: flex; align-items: center; justify-content: center; }
+  .tb-btn:hover { background: #f0f2f5; }
+
+  /* POST BUTTON */
+  .modal-footer { padding: 12px 16px; }
+  .btn-post { width: 100%; background: #1877f2; color: #fff; border: none; border-radius: 8px; padding: 12px; font-size: 16px; font-weight: 700; cursor: pointer; transition: background .15s; }
+  .btn-post:hover { background: #1558c0; }
+  .btn-post:disabled { background: #bcc0c4; cursor: not-allowed; }
+
+  /* CHAR COUNT */
+  .char-count { text-align: right; font-size: 13px; color: #65676b; padding: 0 16px 8px; }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="#" class="logo"><div class="logo-icon">N</div> Nexus Social</a>
+</nav>
+
+<!-- BLURRED BACKGROUND -->
+<div class="bg-feed">
+  <div class="bg-post"><div style="height:20px;background:#e4e6eb;border-radius:4px;width:60%;margin-bottom:8px;"></div><div style="height:14px;background:#f0f2f5;border-radius:4px;width:80%;"></div></div>
+  <div class="bg-post"><div style="height:200px;background:#e4e6eb;border-radius:8px;"></div></div>
+  <div class="bg-post"><div style="height:20px;background:#e4e6eb;border-radius:4px;width:40%;margin-bottom:8px;"></div><div style="height:14px;background:#f0f2f5;border-radius:4px;width:70%;"></div></div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div style="width:36px;"></div>
+      <h2>Create Post</h2>
+      <button class="modal-close">✕</button>
+    </div>
+
+    <div class="modal-author">
+      <div class="author-avatar">S</div>
+      <div>
+        <div class="author-name">Sarah Mitchell</div>
+        <button class="audience-btn">👥 Friends ▾</button>
+      </div>
+    </div>
+
+    <textarea class="post-textarea" placeholder="What's on your mind, Sarah?">Exploring the mountains this weekend! The view from the summit was absolutely breathtaking. 🏔️✨</textarea>
+
+    <!-- IMAGE PREVIEW -->
+    <div class="img-preview">
+      🏔️
+      <button class="img-remove">✕</button>
+    </div>
+
+    <div class="char-count">156 / 2000</div>
+
+    <div class="toolbar">
+      <span>Add to your post</span>
+      <div class="toolbar-btns">
+        <button class="tb-btn" title="Photo/Video">🖼️</button>
+        <button class="tb-btn" title="Emoji">😊</button>
+        <button class="tb-btn" title="Location">📍</button>
+        <button class="tb-btn" title="Feeling">🎭</button>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-post">Post</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

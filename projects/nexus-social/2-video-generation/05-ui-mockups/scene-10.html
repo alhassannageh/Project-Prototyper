@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus Social — Settings & Closing</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f0f2f5; }
+  .navbar { background: #fff; border-bottom: 1px solid #e4e6eb; height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; position: fixed; top: 0; left: 0; right: 0; z-index: 100; box-shadow: 0 2px 4px rgba(0,0,0,.08); }
+  .logo { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 800; color: #1877f2; text-decoration: none; }
+  .logo-icon { width: 36px; height: 36px; background: #1877f2; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px; font-weight: 900; }
+  .nav-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #43e97b, #38f9d7); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 15px; }
+
+  .page { margin-top: 72px; max-width: 900px; margin-left: auto; margin-right: auto; padding: 0 16px 40px; display: flex; gap: 24px; }
+
+  /* SIDEBAR */
+  .settings-sidebar { width: 260px; flex-shrink: 0; }
+  .settings-sidebar h2 { font-size: 24px; font-weight: 800; color: #1c1e21; margin-bottom: 16px; }
+  .settings-search { display: flex; align-items: center; background: #f0f2f5; border-radius: 8px; padding: 8px 12px; gap: 8px; margin-bottom: 12px; }
+  .settings-search input { background: none; border: none; outline: none; font-size: 15px; }
+  .s-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; cursor: pointer; text-decoration: none; color: #1c1e21; font-size: 15px; font-weight: 500; }
+  .s-item:hover { background: #f0f2f5; }
+  .s-item.active { background: #e7f3ff; color: #1877f2; font-weight: 700; }
+  .s-icon { width: 36px; height: 36px; border-radius: 50%; background: #e4e6eb; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .s-item.active .s-icon { background: #c6d9f8; }
+
+  /* SETTINGS CONTENT */
+  .settings-content { flex: 1; }
+  .settings-section { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 1px 2px rgba(0,0,0,.1); margin-bottom: 16px; }
+  .settings-section h3 { font-size: 18px; font-weight: 800; color: #1c1e21; margin-bottom: 4px; }
+  .settings-section p { font-size: 14px; color: #65676b; margin-bottom: 20px; }
+
+  .setting-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #f0f2f5; }
+  .setting-row:last-child { border-bottom: none; }
+  .setting-label { display: flex; flex-direction: column; }
+  .setting-label .label { font-size: 15px; font-weight: 600; color: #1c1e21; }
+  .setting-label .sublabel { font-size: 13px; color: #65676b; margin-top: 2px; }
+
+  /* TOGGLE */
+  .toggle { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; inset: 0; background: #ccd0d5; border-radius: 24px; cursor: pointer; transition: background .2s; }
+  .toggle input:checked + .slider { background: #1877f2; }
+  .slider:before { content: ''; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; border-radius: 50%; background: #fff; transition: transform .2s; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+  .toggle input:checked + .slider:before { transform: translateX(20px); }
+
+  /* SELECT */
+  .setting-select { background: #f0f2f5; border: none; border-radius: 8px; padding: 8px 12px; font-size: 15px; font-weight: 600; color: #1c1e21; cursor: pointer; outline: none; }
+
+  /* SAVE BUTTON */
+  .btn-save { background: #1877f2; color: #fff; border: none; border-radius: 8px; padding: 10px 24px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+  .btn-save:hover { background: #1558c0; }
+
+  /* CLOSING SLATE */
+  .closing-slate {
+    display: none; /* shown via script */
+    position: fixed; inset: 0; z-index: 300;
+    background: linear-gradient(135deg, #1877f2 0%, #764ba2 50%, #f093fb 100%);
+    align-items: center; justify-content: center; flex-direction: column;
+    text-align: center; color: #fff;
+  }
+  .closing-slate.show { display: flex; }
+  .closing-logo { font-size: 64px; font-weight: 900; margin-bottom: 16px; }
+  .closing-name { font-size: 48px; font-weight: 800; margin-bottom: 8px; letter-spacing: -1px; }
+  .closing-tagline { font-size: 22px; opacity: .9; margin-bottom: 40px; font-weight: 400; }
+  .closing-cta { background: #fff; color: #1877f2; border: none; border-radius: 12px; padding: 16px 48px; font-size: 20px; font-weight: 800; cursor: pointer; box-shadow: 0 8px 32px rgba(0,0,0,.2); transition: transform .15s; }
+  .closing-cta:hover { transform: translateY(-2px); }
+  .closing-subtitle { margin-top: 16px; font-size: 15px; opacity: .7; }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="#" class="logo"><div class="logo-icon">N</div> Nexus Social</a>
+  <div class="nav-avatar">S</div>
+</nav>
+
+<div class="page">
+  <!-- SIDEBAR -->
+  <div class="settings-sidebar">
+    <h2>Settings</h2>
+    <div class="settings-search">🔍 <input type="text" placeholder="Search settings"></div>
+    <a href="#" class="s-item"><div class="s-icon">👤</div> Account</a>
+    <a href="#" class="s-item active"><div class="s-icon">🔒</div> Privacy</a>
+    <a href="#" class="s-item"><div class="s-icon">🔔</div> Notifications</a>
+    <a href="#" class="s-item"><div class="s-icon">🔑</div> Security</a>
+    <a href="#" class="s-item"><div class="s-icon">🎨</div> Appearance</a>
+    <a href="#" class="s-item"><div class="s-icon">❓</div> Help & Support</a>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="settings-content">
+    <!-- PRIVACY -->
+    <div class="settings-section">
+      <h3>🔒 Privacy Settings</h3>
+      <p>Control who can see your content and how you appear to others.</p>
+
+      <div class="setting-row">
+        <div class="setting-label">
+          <span class="label">Profile Visibility</span>
+          <span class="sublabel">Who can view your profile and posts</span>
+        </div>
+        <select class="setting-select">
+          <option>Friends Only</option>
+          <option>Everyone</option>
+          <option>Only Me</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-label">
+          <span class="label">Who can message me</span>
+          <span class="sublabel">Direct messages from non-friends</span>
+        </div>
+        <select class="setting-select">
+          <option>Friends Only</option>
+          <option>Everyone</option>
+          <option>No one</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-label">
+          <span class="label">Show in search results</span>
+          <span class="sublabel">Allow others to find you by name</span>
+        </div>
+        <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-label">
+          <span class="label">Show friend list publicly</span>
+          <span class="sublabel">Others can see who you're friends with</span>
+        </div>
+        <label class="toggle"><input type="checkbox"><span class="slider"></span></label>
+      </div>
+
+      <button class="btn-save">Save Changes</button>
+    </div>
+
+    <!-- NOTIFICATIONS -->
+    <div class="settings-section">
+      <h3>🔔 Notification Preferences</h3>
+      <p>Choose what activity sends you an email notification.</p>
+
+      <div class="setting-row">
+        <div class="setting-label">
+          <span class="label">Friend requests</span>
+          <span class="sublabel">Email when someone adds you</span>
+        </div>
+        <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-label">
+          <span class="label">Reactions on your posts</span>
+          <span class="sublabel">Email when someone likes your post</span>
+        </div>
+        <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-label">
+          <span class="label">Comments on your posts</span>
+          <span class="sublabel">Email when someone comments</span>
+        </div>
+        <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-label">
+          <span class="label">Direct messages</span>
+          <span class="sublabel">Email when you receive a new message</span>
+        </div>
+        <label class="toggle"><input type="checkbox"><span class="slider"></span></label>
+      </div>
+
+      <button class="btn-save">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- CLOSING SLATE (shown after settings) -->
+<div class="closing-slate" id="closingSlate">
+  <div class="closing-logo">N</div>
+  <div class="closing-name">Nexus Social</div>
+  <div class="closing-tagline">Connect. Share. Be Heard.</div>
+  <button class="closing-cta" onclick="document.getElementById('closingSlate').classList.remove('show')">Join Free Today →</button>
+  <div class="closing-subtitle">No credit card required · Free forever · Your data stays yours</div>
+</div>
+
+<script>
+  // Show closing slate after 3 seconds for demo purposes
+  setTimeout(() => {
+    document.getElementById('closingSlate').classList.add('show');
+  }, 3000);
+</script>
+
+</body>
+</html>

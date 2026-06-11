@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus Social — Reactions & Comments</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f0f2f5; }
+  .navbar { background: #fff; border-bottom: 1px solid #e4e6eb; height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; position: fixed; top: 0; left: 0; right: 0; z-index: 100; box-shadow: 0 2px 4px rgba(0,0,0,.08); }
+  .logo { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 800; color: #1877f2; text-decoration: none; }
+  .logo-icon { width: 36px; height: 36px; background: #1877f2; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px; font-weight: 900; }
+
+  .page { margin-top: 72px; max-width: 590px; margin-left: auto; margin-right: auto; padding: 0 0 32px; }
+
+  .post-card { background: #fff; border-radius: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.1); overflow: hidden; }
+  .post-header { padding: 12px 16px; display: flex; align-items: center; gap: 10px; }
+  .post-avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #43e97b, #38f9d7); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 16px; }
+  .post-meta .name { font-size: 15px; font-weight: 700; color: #1c1e21; }
+  .post-meta .time { font-size: 13px; color: #65676b; }
+  .post-more { margin-left: auto; color: #65676b; font-size: 22px; cursor: pointer; background: none; border: none; }
+
+  .post-body { padding: 0 16px 12px; font-size: 16px; color: #1c1e21; line-height: 1.5; }
+  .post-img { width: 100%; height: 320px; background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%); display: flex; align-items: center; justify-content: center; font-size: 80px; }
+
+  .post-stats { padding: 8px 16px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: #65676b; border-bottom: 1px solid #e4e6eb; }
+  .reactions-row { display: flex; align-items: center; gap: 4px; }
+  .react-icon { font-size: 18px; }
+
+  .post-actions { padding: 4px 8px; display: flex; border-bottom: 1px solid #e4e6eb; }
+  .act-btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px; border: none; background: none; font-size: 15px; font-weight: 600; color: #65676b; border-radius: 8px; cursor: pointer; }
+  .act-btn:hover { background: #f0f2f5; }
+  .act-btn.liked { color: #1877f2; }
+
+  /* COMMENTS SECTION */
+  .comments-section { padding: 12px 16px; }
+  .comment-item { display: flex; gap: 8px; margin-bottom: 12px; }
+  .c-avatar { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #fff; font-size: 13px; flex-shrink: 0; }
+  .c-bubble { background: #f0f2f5; border-radius: 18px; padding: 8px 12px; flex: 1; }
+  .c-bubble .c-name { font-size: 13px; font-weight: 700; color: #1c1e21; margin-bottom: 2px; }
+  .c-bubble .c-text { font-size: 14px; color: #1c1e21; line-height: 1.4; }
+  .c-actions { display: flex; gap: 12px; margin-top: 4px; padding-left: 4px; font-size: 12px; color: #65676b; font-weight: 600; }
+  .c-actions span { cursor: pointer; }
+  .c-actions span:hover { text-decoration: underline; }
+  .c-actions .liked { color: #1877f2; }
+  .c-time { color: #8a8d91; font-weight: 400; }
+
+  /* REPLIES */
+  .replies { margin-left: 40px; margin-top: 4px; }
+  .reply-item { display: flex; gap: 8px; margin-bottom: 8px; }
+  .r-avatar { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #fff; font-size: 12px; flex-shrink: 0; }
+  .r-bubble { background: #f0f2f5; border-radius: 18px; padding: 6px 12px; }
+  .r-bubble .r-name { font-size: 13px; font-weight: 700; color: #1c1e21; }
+  .r-bubble .r-text { font-size: 13px; color: #1c1e21; }
+
+  /* COMMENT INPUT */
+  .comment-input-row { display: flex; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid #e4e6eb; margin-top: 4px; }
+  .ci-avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #43e97b, #38f9d7); display: flex; align-items: center; justify-content: center; font-weight: 700; color: #fff; font-size: 13px; flex-shrink: 0; }
+  .ci-input { flex: 1; background: #f0f2f5; border: none; border-radius: 20px; padding: 8px 16px; font-size: 15px; color: #1c1e21; outline: none; }
+  .ci-input::placeholder { color: #8a8d91; }
+  .ci-send { background: none; border: none; cursor: pointer; font-size: 20px; color: #1877f2; padding: 4px; }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="#" class="logo"><div class="logo-icon">N</div> Nexus Social</a>
+</nav>
+
+<div class="page">
+  <div class="post-card">
+    <!-- POST HEADER -->
+    <div class="post-header">
+      <div class="post-avatar">S</div>
+      <div class="post-meta">
+        <div class="name">Sarah Mitchell</div>
+        <div class="time">🌐 · 2 hours ago</div>
+      </div>
+      <button class="post-more">···</button>
+    </div>
+
+    <!-- POST CONTENT -->
+    <div class="post-body">Exploring the mountains this weekend! The view from the summit was absolutely breathtaking. 🏔️✨</div>
+    <div class="post-img">🏔️</div>
+
+    <!-- STATS -->
+    <div class="post-stats">
+      <div class="reactions-row">
+        <span class="react-icon">👍</span>
+        <span>25 reactions</span>
+      </div>
+      <span>12 comments · 3 shares</span>
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="post-actions">
+      <button class="act-btn liked">👍 Like</button>
+      <button class="act-btn">💬 Comment</button>
+      <button class="act-btn">↗ Share</button>
+    </div>
+
+    <!-- COMMENTS -->
+    <div class="comments-section">
+      <!-- Comment 1 -->
+      <div class="comment-item">
+        <div class="c-avatar" style="background:linear-gradient(135deg,#667eea,#764ba2)">M</div>
+        <div style="flex:1;">
+          <div class="c-bubble">
+            <div class="c-name">Marcus Chen</div>
+            <div class="c-text">This is absolutely incredible! The colours in this photo are stunning. Where exactly is this?</div>
+          </div>
+          <div class="c-actions">
+            <span class="liked">👍 Like (4)</span>
+            <span>Reply</span>
+            <span class="c-time">1h ago</span>
+          </div>
+          <!-- REPLY -->
+          <div class="replies">
+            <div class="reply-item">
+              <div class="r-avatar" style="background:linear-gradient(135deg,#43e97b,#38f9d7)">S</div>
+              <div>
+                <div class="r-bubble">
+                  <div class="r-name">Sarah Mitchell</div>
+                  <div class="r-text">It's Mount Rainier! You have to visit. 🙌</div>
+                </div>
+                <div class="c-actions"><span>👍 Like (2)</span><span>Reply</span><span class="c-time">45m ago</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comment 2 -->
+      <div class="comment-item">
+        <div class="c-avatar" style="background:linear-gradient(135deg,#f093fb,#f5576c)">J</div>
+        <div style="flex:1;">
+          <div class="c-bubble">
+            <div class="c-name">James Rivera</div>
+            <div class="c-text">Stunning view! 😍 I've always wanted to go hiking there. How long was the trail?</div>
+          </div>
+          <div class="c-actions">
+            <span>👍 Like (2)</span>
+            <span>Reply</span>
+            <span class="c-time">30m ago</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comment 3 — just submitted -->
+      <div class="comment-item">
+        <div class="c-avatar" style="background:linear-gradient(135deg,#4facfe,#00f2fe)">D</div>
+        <div style="flex:1;">
+          <div class="c-bubble">
+            <div class="c-name">Diane Walsh</div>
+            <div class="c-text">Oh wow, that looks breathtaking! Totally agree with Marcus! 🏔️</div>
+          </div>
+          <div class="c-actions">
+            <span>👍 Like</span>
+            <span>Reply</span>
+            <span class="c-time">Just now</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- INPUT -->
+      <div class="comment-input-row">
+        <div class="ci-avatar">S</div>
+        <input class="ci-input" type="text" placeholder="Write a comment…">
+        <button class="ci-send">➤</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

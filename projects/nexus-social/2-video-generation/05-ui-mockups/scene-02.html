@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus Social — Profile Setup</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f0f2f5; }
+
+  .navbar {
+    background: #fff; border-bottom: 1px solid #e4e6eb; padding: 0 24px;
+    height: 56px; display: flex; align-items: center; justify-content: space-between;
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    box-shadow: 0 2px 4px rgba(0,0,0,.08);
+  }
+  .logo { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 800; color: #1877f2; text-decoration: none; }
+  .logo-icon { width: 36px; height: 36px; background: #1877f2; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px; font-weight: 900; }
+  .nav-right { display: flex; align-items: center; gap: 12px; }
+  .nav-avatar { width: 36px; height: 36px; border-radius: 50%; background: #1877f2; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 15px; cursor: pointer; }
+
+  .page { margin-top: 56px; }
+
+  /* COVER PHOTO */
+  .cover-photo {
+    width: 100%; height: 320px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+    position: relative;
+  }
+  .cover-edit-btn {
+    position: absolute; bottom: 16px; right: 16px;
+    background: rgba(255,255,255,.9); border: none; border-radius: 8px;
+    padding: 8px 16px; font-size: 14px; font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .cover-edit-btn:hover { background: #fff; }
+
+  /* PROFILE SECTION */
+  .profile-section {
+    background: #fff; border-bottom: 1px solid #e4e6eb;
+    padding: 0 24px 16px; max-width: 940px; margin: 0 auto;
+  }
+  .profile-photo-wrap {
+    position: relative; display: inline-block; margin-top: -60px; margin-bottom: 12px;
+  }
+  .profile-photo {
+    width: 168px; height: 168px; border-radius: 50%;
+    border: 4px solid #fff; background: linear-gradient(135deg, #43e97b, #38f9d7);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 64px; font-weight: 800; color: #fff;
+    box-shadow: 0 4px 12px rgba(0,0,0,.2);
+  }
+  .photo-edit-btn {
+    position: absolute; bottom: 8px; right: 8px;
+    width: 36px; height: 36px; border-radius: 50%;
+    background: #e4e6eb; border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; font-size: 16px;
+  }
+  .photo-edit-btn:hover { background: #d8dadf; }
+
+  .profile-info { padding-left: 24px; }
+  .profile-info h1 { font-size: 28px; font-weight: 800; color: #1c1e21; }
+  .profile-info .username { color: #65676b; font-size: 15px; margin-bottom: 4px; }
+  .profile-info .bio { color: #1c1e21; font-size: 15px; margin-bottom: 12px; }
+  .profile-stats { display: flex; gap: 20px; }
+  .stat { text-align: center; }
+  .stat .num { font-size: 18px; font-weight: 700; color: #1c1e21; }
+  .stat .label { font-size: 13px; color: #65676b; }
+
+  .profile-header-row { display: flex; align-items: flex-end; justify-content: space-between; padding-bottom: 16px; border-bottom: 1px solid #e4e6eb; }
+  .profile-actions { display: flex; gap: 8px; }
+  .btn-primary { background: #1877f2; color: #fff; border: none; border-radius: 8px; padding: 8px 16px; font-size: 15px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+  .btn-secondary { background: #e4e6eb; color: #1c1e21; border: none; border-radius: 8px; padding: 8px 16px; font-size: 15px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+  .btn-primary:hover { background: #1558c0; }
+  .btn-secondary:hover { background: #d8dadf; }
+
+  /* PROFILE NAV */
+  .profile-nav { display: flex; gap: 4px; max-width: 940px; margin: 0 auto; background: #fff; padding: 0 24px; border-bottom: 1px solid #e4e6eb; }
+  .profile-nav a { padding: 12px 16px; font-size: 15px; font-weight: 600; color: #65676b; text-decoration: none; border-bottom: 3px solid transparent; }
+  .profile-nav a.active { color: #1877f2; border-bottom-color: #1877f2; }
+  .profile-nav a:hover { background: #f0f2f5; border-radius: 6px 6px 0 0; }
+
+  /* MAIN CONTENT */
+  .main { max-width: 940px; margin: 16px auto; display: flex; gap: 16px; padding: 0 24px; }
+  .sidebar { width: 340px; flex-shrink: 0; display: flex; flex-direction: column; gap: 12px; }
+  .feed-col { flex: 1; }
+
+  .card { background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.1); }
+  .card h3 { font-size: 17px; font-weight: 700; color: #1c1e21; margin-bottom: 12px; }
+  .card p { font-size: 15px; color: #65676b; }
+  .about-item { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 15px; color: #1c1e21; }
+  .about-icon { font-size: 18px; color: #65676b; }
+
+  /* FRIENDS GRID */
+  .friends-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .friend-tile img, .friend-tile .friend-ph { width: 100%; aspect-ratio: 1; border-radius: 8px; object-fit: cover; }
+  .friend-ph { background: linear-gradient(135deg, #667eea, #764ba2); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 22px; font-weight: 700; }
+  .friend-name { font-size: 13px; font-weight: 600; color: #1c1e21; margin-top: 4px; text-align: center; }
+
+  /* POSTS */
+  .post-card { background: #fff; border-radius: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.1); margin-bottom: 12px; overflow: hidden; }
+  .post-header { padding: 12px 16px; display: flex; align-items: center; gap: 10px; }
+  .post-avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #43e97b, #38f9d7); display: flex; align-items: center; justify-content: center; font-weight: 700; color: #fff; font-size: 16px; }
+  .post-meta { flex: 1; }
+  .post-meta .name { font-size: 15px; font-weight: 700; color: #1c1e21; }
+  .post-meta .time { font-size: 13px; color: #65676b; }
+  .post-body { padding: 0 16px 12px; font-size: 15px; color: #1c1e21; line-height: 1.5; }
+  .post-img { width: 100%; height: 260px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; font-size: 48px; }
+  .post-reactions { padding: 8px 16px; display: flex; justify-content: space-between; border-top: 1px solid #e4e6eb; font-size: 13px; color: #65676b; }
+  .post-actions { padding: 4px 8px; display: flex; border-top: 1px solid #e4e6eb; }
+  .post-action-btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px; border: none; background: none; font-size: 15px; font-weight: 600; color: #65676b; border-radius: 8px; cursor: pointer; }
+  .post-action-btn:hover { background: #f0f2f5; }
+  .post-action-btn.liked { color: #1877f2; }
+
+  /* EDIT MODAL */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 200; display: flex; align-items: center; justify-content: center; }
+  .modal { background: #fff; border-radius: 16px; width: 480px; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+  .modal-header { padding: 16px 20px; border-bottom: 1px solid #e4e6eb; display: flex; align-items: center; justify-content: space-between; }
+  .modal-header h2 { font-size: 18px; font-weight: 800; }
+  .modal-close { width: 32px; height: 32px; border-radius: 50%; background: #e4e6eb; border: none; cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; }
+  .modal-body { padding: 20px; }
+  .field-group { margin-bottom: 16px; }
+  .field-group label { display: block; font-size: 13px; font-weight: 600; color: #65676b; margin-bottom: 6px; }
+  .field-group input, .field-group textarea { width: 100%; padding: 10px 14px; border: 1.5px solid #ccd0d5; border-radius: 8px; font-size: 15px; outline: none; resize: none; }
+  .field-group input:focus, .field-group textarea:focus { border-color: #1877f2; }
+  .modal-footer { padding: 12px 20px; border-top: 1px solid #e4e6eb; display: flex; justify-content: flex-end; gap: 8px; }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="#" class="logo"><div class="logo-icon">N</div> Nexus Social</a>
+  <div class="nav-right">
+    <div class="nav-avatar">S</div>
+  </div>
+</nav>
+
+<div class="page">
+  <!-- COVER -->
+  <div class="cover-photo">
+    <button class="cover-edit-btn">📷 Edit Cover Photo</button>
+  </div>
+
+  <!-- PROFILE HEADER -->
+  <div class="profile-section">
+    <div class="profile-header-row">
+      <div style="display:flex;align-items:flex-end;gap:16px;">
+        <div class="profile-photo-wrap">
+          <div class="profile-photo">S</div>
+          <button class="photo-edit-btn">📷</button>
+        </div>
+        <div class="profile-info">
+          <h1>Sarah Mitchell</h1>
+          <div class="username">@sarahmitchell</div>
+          <div class="bio">Coffee lover ☕ | Traveler | Making memories</div>
+          <div class="profile-stats">
+            <div class="stat"><div class="num">248</div><div class="label">Friends</div></div>
+            <div class="stat"><div class="num">42</div><div class="label">Posts</div></div>
+            <div class="stat"><div class="num">1.2k</div><div class="label">Reactions</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="profile-actions">
+        <button class="btn-primary">✏️ Edit Profile</button>
+        <button class="btn-secondary">⋯ More</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROFILE NAV -->
+  <div class="profile-nav">
+    <a href="#" class="active">Posts</a>
+    <a href="#">About</a>
+    <a href="#">Friends</a>
+    <a href="#">Photos</a>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="card">
+        <h3>About</h3>
+        <div class="about-item"><span class="about-icon">☕</span> Coffee lover & traveler</div>
+        <div class="about-item"><span class="about-icon">📍</span> San Francisco, CA</div>
+        <div class="about-item"><span class="about-icon">🎂</span> April 12, 1998</div>
+        <div class="about-item"><span class="about-icon">📅</span> Joined June 2026</div>
+      </div>
+      <div class="card">
+        <h3>Friends <span style="color:#65676b;font-weight:400;font-size:14px;">248</span></h3>
+        <div class="friends-grid">
+          <div class="friend-tile"><div class="friend-ph">M</div><div class="friend-name">Marcus</div></div>
+          <div class="friend-tile"><div class="friend-ph" style="background:linear-gradient(135deg,#f093fb,#f5576c)">J</div><div class="friend-name">James</div></div>
+          <div class="friend-tile"><div class="friend-ph" style="background:linear-gradient(135deg,#4facfe,#00f2fe)">D</div><div class="friend-name">Diane</div></div>
+          <div class="friend-tile"><div class="friend-ph" style="background:linear-gradient(135deg,#43e97b,#38f9d7)">A</div><div class="friend-name">Alex</div></div>
+          <div class="friend-tile"><div class="friend-ph" style="background:linear-gradient(135deg,#fa709a,#fee140)">L</div><div class="friend-name">Lisa</div></div>
+          <div class="friend-tile"><div class="friend-ph" style="background:linear-gradient(135deg,#a18cd1,#fbc2eb)">R</div><div class="friend-name">Ryan</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- POSTS -->
+    <div class="feed-col">
+      <div class="post-card">
+        <div class="post-header">
+          <div class="post-avatar">S</div>
+          <div class="post-meta">
+            <div class="name">Sarah Mitchell</div>
+            <div class="time">🌐 2 hours ago</div>
+          </div>
+        </div>
+        <div class="post-body">Exploring the mountains this weekend! The view from the summit was absolutely breathtaking. 🏔️✨</div>
+        <div class="post-img">🏔️</div>
+        <div class="post-reactions">👍 47 · 💬 12 comments · ↗ 3 shares</div>
+        <div class="post-actions">
+          <button class="post-action-btn liked">👍 Like</button>
+          <button class="post-action-btn">💬 Comment</button>
+          <button class="post-action-btn">↗ Share</button>
+        </div>
+      </div>
+      <div class="post-card">
+        <div class="post-header">
+          <div class="post-avatar">S</div>
+          <div class="post-meta">
+            <div class="name">Sarah Mitchell</div>
+            <div class="time">🔒 Yesterday at 9:14 AM</div>
+          </div>
+        </div>
+        <div class="post-body">Just had the best coffee at this little café downtown. Found my new favorite spot! ☕❤️</div>
+        <div class="post-reactions">👍 23 · 💬 5 comments</div>
+        <div class="post-actions">
+          <button class="post-action-btn">👍 Like</button>
+          <button class="post-action-btn">💬 Comment</button>
+          <button class="post-action-btn">↗ Share</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

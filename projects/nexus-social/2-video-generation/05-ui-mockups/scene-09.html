@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus Social — Notifications</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f0f2f5; }
+
+  .navbar {
+    background: #fff; border-bottom: 1px solid #e4e6eb; height: 56px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 16px; position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    box-shadow: 0 2px 4px rgba(0,0,0,.08);
+  }
+  .logo { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 800; color: #1877f2; text-decoration: none; }
+  .logo-icon { width: 36px; height: 36px; background: #1877f2; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px; font-weight: 900; }
+  .nav-center { display: flex; gap: 4px; }
+  .nav-icon { width: 48px; height: 48px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; cursor: pointer; color: #65676b; border: none; background: none; }
+  .nav-icon.active { color: #1877f2; }
+  .nav-right { display: flex; align-items: center; gap: 8px; position: relative; }
+  .bell-btn { width: 36px; height: 36px; border-radius: 50%; background: #1877f2; border: none; display: flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer; color: #fff; position: relative; }
+  .bell-badge { position: absolute; top: -4px; right: -4px; background: #e41e3f; color: #fff; font-size: 11px; font-weight: 700; border-radius: 10px; padding: 1px 5px; min-width: 18px; text-align: center; border: 2px solid #fff; }
+  .nav-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #43e97b, #38f9d7); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 15px; }
+
+  /* NOTIFICATION DROPDOWN */
+  .notif-dropdown {
+    position: fixed; top: 62px; right: 16px;
+    width: 400px; background: #fff; border-radius: 12px;
+    box-shadow: 0 8px 40px rgba(0,0,0,.2); z-index: 200;
+    overflow: hidden;
+  }
+  .notif-header { padding: 16px 16px 8px; display: flex; align-items: center; justify-content: space-between; }
+  .notif-header h2 { font-size: 20px; font-weight: 800; color: #1c1e21; }
+  .mark-read-btn { background: none; border: none; color: #1877f2; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .mark-read-btn:hover { text-decoration: underline; }
+
+  .notif-tabs { display: flex; padding: 0 16px; gap: 8px; margin-bottom: 4px; }
+  .ntab { padding: 6px 14px; border-radius: 20px; border: none; cursor: pointer; font-size: 14px; font-weight: 600; }
+  .ntab.active { background: #e7f3ff; color: #1877f2; }
+  .ntab:not(.active) { background: #f0f2f5; color: #1c1e21; }
+
+  .notif-list { overflow-y: auto; max-height: 460px; }
+  .notif-item { display: flex; align-items: center; gap: 12px; padding: 10px 16px; cursor: pointer; border-left: 3px solid transparent; position: relative; }
+  .notif-item:hover { background: #f0f2f5; }
+  .notif-item.unread { background: #e7f3ff; border-left-color: #1877f2; }
+  .notif-item.unread:hover { background: #dae8fd; }
+
+  .n-avatar-wrap { position: relative; flex-shrink: 0; }
+  .n-avatar { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; color: #fff; }
+  .n-icon { position: absolute; bottom: -2px; right: -2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; border: 2px solid #fff; }
+
+  .n-content { flex: 1; min-width: 0; }
+  .n-text { font-size: 14px; color: #1c1e21; line-height: 1.4; }
+  .n-text strong { font-weight: 700; }
+  .n-time { font-size: 12px; color: #65676b; margin-top: 3px; font-weight: 500; }
+  .n-time.unread { color: #1877f2; font-weight: 600; }
+
+  .n-thumb { width: 44px; height: 44px; border-radius: 8px; background: linear-gradient(135deg, #667eea, #764ba2); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+  .unread-dot { width: 10px; height: 10px; border-radius: 50%; background: #1877f2; flex-shrink: 0; }
+
+  .notif-section-label { padding: 8px 16px 4px; font-size: 13px; font-weight: 700; color: #65676b; }
+
+  /* BLURRED FEED BG */
+  .bg-feed { margin-top: 56px; padding: 16px; max-width: 590px; margin-left: auto; margin-right: auto; filter: blur(3px); opacity: .3; pointer-events: none; }
+  .bg-post { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 12px; height: 100px; }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="#" class="logo"><div class="logo-icon">N</div> Nexus Social</a>
+  <div class="nav-center">
+    <button class="nav-icon">🏠</button>
+    <button class="nav-icon">💬</button>
+    <button class="nav-icon">👥</button>
+  </div>
+  <div class="nav-right">
+    <div style="position:relative;">
+      <button class="bell-btn">🔔</button>
+      <div class="bell-badge">5</div>
+    </div>
+    <div class="nav-avatar">S</div>
+  </div>
+</nav>
+
+<!-- BLURRED BG -->
+<div class="bg-feed">
+  <div class="bg-post"></div>
+  <div class="bg-post"></div>
+  <div class="bg-post"></div>
+</div>
+
+<!-- NOTIFICATION DROPDOWN -->
+<div class="notif-dropdown">
+  <div class="notif-header">
+    <h2>Notifications</h2>
+    <button class="mark-read-btn">Mark all as read</button>
+  </div>
+  <div class="notif-tabs">
+    <button class="ntab active">All</button>
+    <button class="ntab">Unread (5)</button>
+  </div>
+
+  <div class="notif-list">
+    <div class="notif-section-label">NEW</div>
+
+    <div class="notif-item unread">
+      <div class="n-avatar-wrap">
+        <div class="n-avatar" style="background:linear-gradient(135deg,#667eea,#764ba2)">M</div>
+        <div class="n-icon" style="background:#1877f2;color:#fff;">👍</div>
+      </div>
+      <div class="n-content">
+        <div class="n-text"><strong>Marcus Chen</strong> reacted to your post: "Exploring the mountains this weekend!"</div>
+        <div class="n-time unread">● 2 minutes ago</div>
+      </div>
+      <div class="n-thumb">🏔️</div>
+      <div class="unread-dot"></div>
+    </div>
+
+    <div class="notif-item unread">
+      <div class="n-avatar-wrap">
+        <div class="n-avatar" style="background:linear-gradient(135deg,#43e97b,#38f9d7)">S</div>
+        <div class="n-icon" style="background:#e41e3f;color:#fff;">💬</div>
+      </div>
+      <div class="n-content">
+        <div class="n-text"><strong>Sarah Kim</strong> commented: "Stunning view! 😍 I've always wanted to go there!"</div>
+        <div class="n-time unread">● 5 minutes ago</div>
+      </div>
+      <div class="n-thumb">🏔️</div>
+      <div class="unread-dot"></div>
+    </div>
+
+    <div class="notif-item unread">
+      <div class="n-avatar-wrap">
+        <div class="n-avatar" style="background:linear-gradient(135deg,#f093fb,#f5576c)">J</div>
+        <div class="n-icon" style="background:#31a24c;color:#fff;">👥</div>
+      </div>
+      <div class="n-content">
+        <div class="n-text"><strong>James Rivera</strong> sent you a friend request</div>
+        <div class="n-time unread">● 10 minutes ago</div>
+      </div>
+      <div class="n-avatar" style="background:linear-gradient(135deg,#f093fb,#f5576c);width:44px;height:44px;border-radius:8px;font-size:18px;">J</div>
+      <div class="unread-dot"></div>
+    </div>
+
+    <div class="notif-item unread">
+      <div class="n-avatar-wrap">
+        <div class="n-avatar" style="background:linear-gradient(135deg,#4facfe,#00f2fe)">D</div>
+        <div class="n-icon" style="background:#667eea;color:#fff;">↗</div>
+      </div>
+      <div class="n-content">
+        <div class="n-text"><strong>Diane Walsh</strong> shared your post</div>
+        <div class="n-time unread">● 25 minutes ago</div>
+      </div>
+      <div class="n-thumb">🏔️</div>
+      <div class="unread-dot"></div>
+    </div>
+
+    <div class="notif-section-label">EARLIER</div>
+
+    <div class="notif-item">
+      <div class="n-avatar-wrap">
+        <div class="n-avatar" style="background:linear-gradient(135deg,#667eea,#764ba2)">M</div>
+        <div class="n-icon" style="background:#31a24c;color:#fff;">✓</div>
+      </div>
+      <div class="n-content">
+        <div class="n-text"><strong>Marcus Chen</strong> accepted your friend request</div>
+        <div class="n-time">1 hour ago</div>
+      </div>
+      <div class="n-avatar" style="background:linear-gradient(135deg,#667eea,#764ba2);width:44px;height:44px;border-radius:8px;font-size:18px;">M</div>
+    </div>
+
+    <div class="notif-item">
+      <div class="n-avatar-wrap">
+        <div class="n-avatar" style="background:linear-gradient(135deg,#f093fb,#f5576c)">J</div>
+        <div class="n-icon" style="background:#e41e3f;color:#fff;">💬</div>
+      </div>
+      <div class="n-content">
+        <div class="n-text"><strong>James Rivera</strong> replied to your comment on Marcus's post</div>
+        <div class="n-time">2 hours ago</div>
+      </div>
+    </div>
+
+    <div class="notif-item">
+      <div class="n-avatar-wrap">
+        <div class="n-avatar" style="background:linear-gradient(135deg,#1877f2,#4facfe)">N</div>
+        <div class="n-icon" style="background:#f6a623;color:#fff;">⭐</div>
+      </div>
+      <div class="n-content">
+        <div class="n-text"><strong>Nexus Social</strong> — Welcome! Your account is ready. Start connecting with friends.</div>
+        <div class="n-time">1 day ago</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
